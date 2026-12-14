@@ -3,7 +3,7 @@
  * Paste this whole file into a Google Apps Script project (see SETUP.md).
  */
 var CEO_EMAIL = 'ekuadarkwaa1@gmail.com';   // gets an email for every new application
-var PIN = '1234';                            // must match DASHBOARD_PIN in config.js
+var PIN = 'CHANGE_ME_TO_A_PRIVATE_PIN';       // choose a private PIN before deployment
 var SHEET_NAME = 'Submissions';
 var HEADERS = ['formno', 'submittedAt', 'updatedAt', 'status', 'name', 'dob', 'address', 'mobile', 'tel',
                'email', 'shift', 'courses', 'duration', 'emName', 'emRel', 'emAddress', 'emTel'];
@@ -23,6 +23,10 @@ function out_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
+function pinIsValid_(candidate) {
+  return PIN !== 'CHANGE_ME_TO_A_PRIVATE_PIN' && String(candidate || '') === PIN;
+}
+
 function findRow_(sh, formno) {
   var last = sh.getLastRow();
   if (last < 2) return -1;
@@ -35,7 +39,7 @@ function findRow_(sh, formno) {
 
 /* Dashboard reads the list (needs the PIN). */
 function doGet(e) {
-  if (String((e.parameter && e.parameter.pin) || '') !== PIN) return out_({ ok: false, error: 'unauthorized' });
+  if (!pinIsValid_((e.parameter && e.parameter.pin) || '')) return out_({ ok: false, error: 'unauthorized' });
   var sh = sheet_();
   var last = sh.getLastRow();
   var items = [];
@@ -99,7 +103,7 @@ function doPost(e) {
     }
 
     // everything below needs the PIN
-    if (String(d.pin || '') !== PIN) return out_({ ok: false, error: 'unauthorized' });
+    if (!pinIsValid_(d.pin || '')) return out_({ ok: false, error: 'unauthorized' });
     var target = findRow_(sh, d.formno);
     if (target < 0) return out_({ ok: false, error: 'not found' });
 

@@ -54,19 +54,15 @@
 
   function tryLogin(p, silent) {
     $("gateErr").textContent = "";
-    if (CB.cloudEnabled()) {
-      return CB.fetchCloud(p).then(function () {
-        pin = p; sessionStorage.setItem("cb-pin", p); showApp();
-      }).catch(function (e) {
-        if (!silent) $("gateErr").textContent = e && e.message === "unauthorized" ? "Wrong PIN." : "Could not reach the online sheet. Check your internet.";
-      });
+    if (!CB.cloudEnabled()) {
+      if (!silent) $("gateErr").textContent = "Shared storage is not connected yet. The dashboard will open after the CEO connects the online sheet.";
+      return Promise.resolve();
     }
-    if (p === String(cfg.DASHBOARD_PIN)) {
+    return CB.fetchCloud(p).then(function () {
       pin = p; sessionStorage.setItem("cb-pin", p); showApp();
-    } else if (!silent) {
-      $("gateErr").textContent = "Wrong PIN.";
-    }
-    return Promise.resolve();
+    }).catch(function (e) {
+      if (!silent) $("gateErr").textContent = e && e.message === "unauthorized" ? "Wrong PIN." : "Could not reach the online sheet. Check your internet.";
+    });
   }
 
   $("gateForm").addEventListener("submit", function (e) {
@@ -102,13 +98,12 @@
   }
 
   function load() {
-    var local = CB.listLocal();
-    if (!CB.cloudEnabled()) { items = merge(local, []); render(); return; }
+    if (!CB.cloudEnabled()) { items = []; render(); return; }
     CB.fetchCloud(pin).then(function (cloud) {
-      items = merge(local, cloud); render();
+      items = cloud; render();
     }).catch(function () {
-      items = merge(local, []); render();
-      toast("Couldn't reach the online sheet – showing saved copy.", true);
+      items = []; render();
+      toast("Couldn't reach the online sheet. No application data was shown.", true);
     });
   }
   $("refreshBtn").addEventListener("click", function () { load(); toast("Refreshed."); });
