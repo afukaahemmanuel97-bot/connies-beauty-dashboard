@@ -1,7 +1,7 @@
 # Connie's Beauty_Gh – Dashboard setup
 
 ## Files (keep them all in ONE folder)
-index.html, style.css, script.js, config.js, submissions.js, dashboard.html, dashboard.css, dashboard.js
+index.html, style.css, script.js, config.js, submissions.js, dashboard.html, dashboard.css, dashboard.js, intro.js
 
 - Applicants use **index.html**.
 - The CEO opens **dashboard.html** (bookmark it) and enters the PIN.
